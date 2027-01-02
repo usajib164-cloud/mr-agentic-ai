@@ -1,4 +1,4 @@
-> **Current greenfield status (2026-12-28):** Step 01 (workspace baseline) is COMPLETED; evidence: `Documents/report/step-01-report.md`. The ordered guide has 19 steps in `Documents/step/README.md`; every step requires a report under `Documents/report/`. Prior tracked deletions remain staged (210 entries total, 198 deletions); new native app files and docs remain uncommitted. `apps/windows/` WPF build passed; `apps/android/` Compose source exists but APK build is blocked by Gradle `native-platform.dll` startup failure and empty SDK platform/tool directories. Settings is separate on both clients. No AI provider, chat, agent, memory, voice, pairing, or device-control functionality is implemented. App asset folders are `assets/`; no production media has been added. The legacy report below is historical context only.
+> **Current greenfield status (2027-01-02):** Step 01 (workspace baseline) COMPLETED; Step 02 (native shells + separate Settings) COMPLETED — Windows WPF build passes, Android `gradlew assembleDebug` produces `app-debug.apk` (11.8 MB). Both clients have reference-aligned navigation, separate Settings pages (full-window desktop / full-screen Android), honest `Planned`/`Not connected` placeholders. Evidence: `Documents/report/step-01-report.md`, `Documents/report/step-02-report.md`. The ordered guide has 19 steps in `Documents/step/README.md`; every step requires a report under `Documents/report/`. Prior tracked deletions resolved in initial commit `b46f15e`. No AI provider, chat, agent, memory, voice, pairing, or device-control functionality is implemented. App asset folders are `assets/`; no production media has been added. The legacy report below is historical context only.
 
 ---
 # MR.Agentic AI — Project Status
@@ -9,7 +9,7 @@
 
 | Field | Value |
 |---|---|
-| Last updated | 2026-12-27 |
+| Last updated | 2027-01-02 |
 | Current stage | **Stage 1 — Technology Selection & Feasibility (IN PROGRESS; S0 done, S1–S6 not run)** |
 | Current phase | **Phase 1 — Backend & Database: COMPLETED** (local validation passed, commits pushed and GitHub Actions CI run `52086988843` passed 4/4 jobs on 2026-12-27; see `Documents/phases/phase-01.md` and `Documents/TEST_REPORT.md` §8) |
 | Previous phases | Phase 0 (Development Foundation & UI Shell) COMPLETED; D-029 UI redesign validated and pushed (2026-12-27) |
@@ -92,6 +92,7 @@
 - **Phase 0 push & CI (2026-12-26):** `Documents/TEST_REPORT.md` §6 — implementation commit `acfe74d`; CI run `51984436038` failed only in `android-debug-apk` → fix `a753cbc` → run `51984812844` passed all 4 jobs.
 - **D-029 UI redesign validation (2026-12-27):** `Documents/TEST_REPORT.md` §7 and `Documents/phases/phase-00.md` §13 — desktop Vitest 11 + build, Android JVM 8 + debug APK, headless-Edge review, full `validate.ps1`, docs validator; push `72e53c0` (remote tree 151 files, 0 forbidden); CI run `52075740436` passed all 4 jobs.
 - **Phase 1 validation, push & CI (2026-12-27):** `Documents/TEST_REPORT.md` §8 and `Documents/phases/phase-01.md` — backend ruff clean + **pytest 81 passed**; contract export + drift tests; CLI migration fresh (`empty -> 0001_initial`) and idempotent; full `scripts\validate.ps1` passed (backend, desktop 11 tests, Android debug APK, secret scan); planning docs validator 0 failures. Pushed commits `3801246` + `49d318f` (`origin/main` = 217 files, 0 forbidden); CI run `52086988843` **success** — backend, desktop-frontend, android-debug-apk (11,243,502-byte artifact uploaded), rust-tauri-check.
+- **Step 02 validation (2027-01-02):** `Documents/report/step-02-report.md` — Windows `dotnet build` PASS (0 errors), Android `gradlew assembleDebug` PASS (11.8 MB APK); both clients navigation + separate Settings verified; honest placeholders confirmed; build outputs ignored via `.gitignore`.
 - Security report: `Documents/SECURITY_REPORT.md`.
 
 ## Update rule

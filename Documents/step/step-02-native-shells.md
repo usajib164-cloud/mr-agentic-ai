@@ -1,6 +1,6 @@
 # Step 02 — Native App Shell ও Separate Settings
 
-**Status:** PARTIAL  
+**Status:** COMPLETED — report: `Documents/report/step-02-report.md`  
 **উদ্দেশ্য:** Windows WPF এবং Android Compose-এ launchable native shell, reference-aligned workspace navigation এবং আলাদা Settings page স্থাপন করা।
 
 ## Entry condition

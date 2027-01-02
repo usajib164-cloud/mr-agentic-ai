@@ -6,8 +6,8 @@
 
 | Step | কাজ | বর্তমান অবস্থা |
 |---|---|---|
-| 01 | Workspace baseline ও safe starting point | IN PROGRESS |
-| 02 | Native Windows/Android shell ও আলাদা Settings page | PARTIAL — Windows build passed; Android build blocked |
+| 01 | Workspace baseline ও safe starting point | COMPLETED |
+| 02 | Native Windows/Android shell ও আলাদা Settings page | COMPLETED — Windows build PASS, Android APK 11.8 MB, navigation + Settings verified |
 | 03 | MVP product behavior ও companion boundaries | NOT STARTED |
 | 04 | Architecture, contracts ও local data foundation | NOT STARTED |
 | 05 | Local profile, app lock ও secret storage | NOT STARTED |
