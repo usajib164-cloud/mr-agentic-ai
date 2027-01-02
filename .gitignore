@@ -1,0 +1,8 @@
+/new app/
+/apps/windows/bin/
+/apps/windows/obj/
+/apps/android/.gradle/
+/apps/android/build/
+/apps/android/local.properties
+/apps/android/app/build/
+/NuGet/
