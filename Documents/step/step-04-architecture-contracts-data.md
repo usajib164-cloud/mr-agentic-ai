@@ -1,5 +1,6 @@
 # Step 04 — Architecture, Contracts ও Local Data Foundation
 
+**Status:** COMPLETED — report: `Documents/report/step-04-report.md`
 **উদ্দেশ্য:** feature implementation-এর আগে modular boundaries ও stable contracts করা।
 
 ## কাজ

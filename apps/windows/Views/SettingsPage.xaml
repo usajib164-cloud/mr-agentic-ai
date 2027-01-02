@@ -1,18 +1,123 @@
 <UserControl x:Class="MrAgenticAi.Windows.Views.SettingsPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:MrAgenticAi.Windows.ViewModels"
+             DataContext="{Binding}">
   <Grid>
-    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-    <DockPanel Margin="8,5,8,18"><Button x:Name="BackButton" Content="←  Back to workspace" Style="{StaticResource BaseButton}" DockPanel.Dock="Right" Click="BackButton_Click"/><StackPanel><TextBlock Text="SETTINGS" Foreground="{StaticResource AccentBrush}" FontSize="10" FontWeight="SemiBold"/><TextBlock Text="Settings" FontSize="26" FontWeight="Bold" Margin="0,6,0,0"/></StackPanel></DockPanel>
-    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <!-- Header -->
+    <DockPanel Margin="8,5,8,18">
+      <Button Content="←  Back to workspace" Style="{StaticResource BaseButton}" DockPanel.Dock="Right" Click="BackButton_Click"/>
+      <StackPanel>
+        <TextBlock Text="SETTINGS" Foreground="{StaticResource AccentBrush}" FontSize="10" FontWeight="SemiBold"/>
+        <TextBlock Text="Settings" FontSize="26" FontWeight="Bold" Margin="0,6,0,0"/>
+      </StackPanel>
+    </DockPanel>
+
+    <!-- Content -->
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,0,20">
       <StackPanel MaxWidth="800" HorizontalAlignment="Left">
-        <TextBlock Text="Manage your local workspace preferences." Foreground="{StaticResource SecondaryTextBrush}" Margin="0,0,0,20"/>
-        <TextBlock Text="AI &amp; INTELLIGENCE" Foreground="{StaticResource SecondaryTextBrush}" FontSize="10" FontWeight="SemiBold" Margin="0,0,0,8"/>
-        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrushToken}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,16"><StackPanel><TextBlock Text="Model providers" FontWeight="SemiBold"/><TextBlock Text="Provider setup is planned. No API key is stored or requested by this shell." Foreground="{StaticResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/><TextBlock Text="PLANNED" Foreground="{StaticResource AccentBrush}" FontSize="9" Margin="0,12,0,0"/></StackPanel></Border>
-        <TextBlock Text="PERSONAL EXPERIENCE" Foreground="{StaticResource SecondaryTextBrush}" FontSize="10" FontWeight="SemiBold" Margin="0,0,0,8"/>
-        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrushToken}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,16"><StackPanel><TextBlock Text="Appearance" FontWeight="SemiBold"/><TextBlock Text="Dark workspace theme follows the current design reference." Foreground="{StaticResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/></StackPanel></Border>
-        <TextBlock Text="SECURITY &amp; PRIVACY" Foreground="{StaticResource SecondaryTextBrush}" FontSize="10" FontWeight="SemiBold" Margin="0,0,0,8"/>
-        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrushToken}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,16"><StackPanel><TextBlock Text="Local profile and app lock" FontWeight="SemiBold"/><TextBlock Text="Authentication, secure storage, and permissions are not implemented yet." Foreground="{StaticResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/><TextBlock Text="NOT CONNECTED" Foreground="{StaticResource SecondaryTextBrush}" FontSize="9" Margin="0,12,0,0"/></StackPanel></Border>
+
+        <!-- Profile Section -->
+        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrushToken}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,20">
+          <StackPanel Orientation="Horizontal">
+            <Border Width="48" Height="48" CornerRadius="24" Background="{StaticResource AccentBrush}" HorizontalAlignment="Left">
+              <TextBlock Text="{Binding Profile.DisplayName, Converter={StaticResource NameToInitialsConverter}}" FontSize="18" FontWeight="Bold" Foreground="#262626" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Profile.DisplayName}" FontSize="18" FontWeight="SemiBold"/>
+              <TextBlock Text="Local Profile" Foreground="{StaticResource SecondaryTextBrush}" FontSize="11"/>
+            </StackPanel>
+            <Button Style="{StaticResource BaseButton}" HorizontalAlignment="Right" Command="{Binding SaveProfileCommand}" Margin="20,0,0,0" Padding="16,8">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="💾" Width="20"/>
+                <TextBlock Text="Save Profile" Margin="8,0,0,0"/>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Border>
+
+        <!-- Profile Fields -->
+        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrushToken}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,24">
+          <StackPanel>
+            <TextBlock Text="Display Name" FontSize="12" FontWeight="Medium" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,0,0,6"/>
+            <TextBox Text="{Binding Profile.DisplayName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBlock Text="Preferred Language" FontSize="12" FontWeight="Medium" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,16,0,6"/>
+            <ComboBox SelectedItem="{Binding Profile.PreferredLanguage, Mode=TwoWay}" Height="36">
+              <ComboBoxItem Content="Bengali (বাংলা)" Tag="bn"/>
+              <ComboBoxItem Content="English" Tag="en"/>
+            </ComboBox>
+            <TextBlock Text="Theme" FontSize="12" FontWeight="Medium" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,16,0,6"/>
+            <ComboBox SelectedItem="{Binding Profile.ThemeMode, Mode=TwoWay}" Height="36">
+              <ComboBoxItem Content="Dark" Tag="dark"/>
+              <ComboBoxItem Content="Light" Tag="light"/>
+              <ComboBoxItem Content="System" Tag="system"/>
+            </ComboBox>
+          </StackPanel>
+        </Border>
+
+        <!-- Categories -->
+        <ItemsControl ItemsSource="{Binding Categories}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Margin="0,0,0,24">
+                <TextBlock Text="{Binding Title}" Foreground="{StaticResource SecondaryTextBrush}" FontSize="10" FontWeight="SemiBold" Margin="0,0,0,8"/>
+
+                <ItemsControl ItemsSource="{Binding Items}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrushToken}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                          </Grid.ColumnDefinitions>
+                          <StackPanel>
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14"/>
+                            <TextBlock Text="{Binding Description}" Foreground="{StaticResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,6,0,0" FontSize="12"/>
+                            <TextBlock Text="{Binding Status}" Foreground="{Binding Status, Converter={StaticResource StatusToBrushConverter}}" FontSize="9" Margin="0,10,0,0"/>
+                          </StackPanel>
+                          <Button Grid.Column="1" Style="{StaticResource BaseButton}" Padding="12,6" Margin="16,0,0,0"
+                                  Command="{Binding Action}"
+                                  Visibility="{Binding Action, Converter={StaticResource NullToVisibilityConverter}}"
+                                  Content="Configure"/>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Data Controls -->
+        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrushToken}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,24,0,0">
+          <StackPanel>
+            <TextBlock Text="DATA CONTROLS" Foreground="{StaticResource SecondaryTextBrush}" FontSize="10" FontWeight="SemiBold" Margin="0,0,0,16"/>
+
+            <Button Style="{StaticResource BaseButton}" HorizontalAlignment="Left" Command="{Binding ExportDataCommand}" Margin="0,0,0,8" Padding="16,10">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="📤" Width="20"/>
+                <TextBlock Text="Export All Data" Margin="10,0,0,0" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+
+            <Button Style="{StaticResource BaseButton}" HorizontalAlignment="Left" Command="{Binding DeleteAllDataCommand}" Padding="16,10" Background="#3D1A1A" BorderBrush="#F87171">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="🗑" Width="20"/>
+                <TextBlock Text="Delete All Local Data" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="#F87171"/>
+              </StackPanel>
+            </Button>
+
+            <TextBlock Text="No permissions or provider credentials are used in this build." Margin="0,16,0,0" Foreground="{StaticResource SecondaryTextBrush}" FontSize="10"/>
+          </StackPanel>
+        </Border>
+
       </StackPanel>
     </ScrollViewer>
   </Grid>

@@ -1,59 +1,173 @@
 <Window x:Class="MrAgenticAi.Windows.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:MrAgenticAi.Windows.ViewModels"
         xmlns:views="clr-namespace:MrAgenticAi.Windows.Views"
         Title="MR.Agentic AI" Width="1480" Height="920" MinWidth="980" MinHeight="640"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        DataContext="{Binding Source={x:Static Application.Current}, Path=MainViewModel}">
   <Grid>
     <Grid.ColumnDefinitions>
       <ColumnDefinition x:Name="SidebarColumn" Width="254" MinWidth="68" />
       <ColumnDefinition Width="*" MinWidth="430" />
       <ColumnDefinition x:Name="ChatColumn" Width="390" MinWidth="300" />
     </Grid.ColumnDefinitions>
+
+    <!-- LEFT SIDEBAR -->
     <Border Grid.Column="0" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource BorderBrushToken}" BorderThickness="0,0,1,0">
       <DockPanel LastChildFill="True">
+        <!-- Brand & Search -->
         <StackPanel DockPanel.Dock="Top" Margin="16,17,16,12">
           <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
-            <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource AccentBrush}" VerticalAlignment="Center"><TextBlock Text="A" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-            <StackPanel Margin="11,0,0,0" VerticalAlignment="Center"><TextBlock Text="MR.Agentic AI" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="●  Local workspace" Foreground="{StaticResource SuccessBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
+            <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource AccentBrush}" VerticalAlignment="Center">
+              <TextBlock Text="A" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="MR.Agentic AI" FontWeight="SemiBold" FontSize="14"/>
+              <TextBlock Text="●  Local workspace" Foreground="{StaticResource SuccessBrush}" FontSize="10" Margin="0,3,0,0"/>
+            </StackPanel>
           </StackPanel>
-          <TextBox Height="34" Padding="10,7" Background="{StaticResource BaseBrush}" Foreground="{StaticResource SecondaryTextBrush}" BorderBrush="{StaticResource BorderBrushToken}" Text="Search features" IsReadOnly="True" />
+          <TextBox Height="34" Padding="10,7" Background="{StaticResource BaseBrush}" Foreground="{StaticResource SecondaryTextBrush}" BorderBrush="{StaticResource BorderBrushToken}" Text="Search conversations..." IsReadOnly="True" />
         </StackPanel>
+
+        <!-- Bottom: Settings Button -->
         <StackPanel DockPanel.Dock="Bottom" Margin="10,8,10,12">
-          <Button x:Name="SettingsButton" Style="{StaticResource BaseButton}" HorizontalContentAlignment="Left" Click="SettingsButton_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="⚙" Width="24"/><TextBlock Text="Settings"/></StackPanel></Button>
-          <TextBlock Text="Foundation · features in progress" Foreground="{StaticResource SecondaryTextBrush}" FontSize="10" Margin="7,14,0,0"/>
+          <Button Style="{StaticResource BaseButton}" HorizontalContentAlignment="Left" Command="{Binding OpenSettingsCommand}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="⚙" Width="24"/>
+              <TextBlock Text="Settings"/>
+            </StackPanel>
+          </Button>
+          <TextBlock Text="MVP Foundation · features in progress" Foreground="{StaticResource SecondaryTextBrush}" FontSize="10" Margin="7,14,0,0"/>
         </StackPanel>
+
+        <!-- Navigation -->
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="10,4">
             <TextBlock Text="WORKSPACE" Foreground="{StaticResource SecondaryTextBrush}" FontSize="10" FontWeight="SemiBold" Margin="8,8,0,8"/>
-            <Button Style="{StaticResource BaseButton}" Background="#40334F" BorderBrush="{StaticResource AccentBrush}" HorizontalContentAlignment="Left" Margin="0,0,0,4"><StackPanel Orientation="Horizontal"><TextBlock Text="⌂" Width="24"/><TextBlock Text="Home"/></StackPanel></Button>
-            <Button Style="{StaticResource BaseButton}" HorizontalContentAlignment="Left" Margin="0,0,0,4" IsEnabled="False"><StackPanel Orientation="Horizontal"><TextBlock Text="◌" Width="24"/><TextBlock Text="AI Chat  ·  Planned"/></StackPanel></Button>
-            <Button Style="{StaticResource BaseButton}" HorizontalContentAlignment="Left" Margin="0,0,0,4" IsEnabled="False"><StackPanel Orientation="Horizontal"><TextBlock Text="◇" Width="24"/><TextBlock Text="My Agents  ·  Planned"/></StackPanel></Button>
-            <Button Style="{StaticResource BaseButton}" HorizontalContentAlignment="Left" Margin="0,0,0,4" IsEnabled="False"><StackPanel Orientation="Horizontal"><TextBlock Text="▤" Width="24"/><TextBlock Text="Memory  ·  Planned"/></StackPanel></Button>
+
+            <Button Style="{StaticResource BaseButton}" Background="#40334F" BorderBrush="{StaticResource AccentBrush}" HorizontalContentAlignment="Left" Margin="0,0,0,4" Command="{Binding NewConversationCommand}">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="+" Width="24" FontSize="16" VerticalAlignment="Center"/>
+                <TextBlock Text="New Chat" Margin="8,0,0,0"/>
+              </StackPanel>
+            </Button>
+
+            <ItemsControl ItemsSource="{Binding Conversations}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button Style="{StaticResource BaseButton}" HorizontalContentAlignment="Left" Margin="0,0,0,2" Padding="8,6"
+                          Command="{Binding DataContext.SelectConversationCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                          CommandParameter="{Binding}"
+                          Background="{Binding IsPinned, Converter={StaticResource BoolToBrushConverter}, ConverterParameter='#40334F;Transparent'}"
+                          BorderBrush="{Binding IsPinned, Converter={StaticResource BoolToBrushConverter}, ConverterParameter='#8B5CF6;Transparent'}">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="{Binding IsPinned, Converter={StaticResource BoolToIconConverter}, ConverterParameter='📌;💬'}" Width="24" FontSize="14" VerticalAlignment="Center"/>
+                      <TextBlock Text="{Binding Title}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                      <TextBlock Text="{Binding MessageCount, StringFormat='({0})'}" Foreground="{StaticResource SecondaryTextBrush}" FontSize="9" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button.ContextMenu>
+                      <ContextMenu>
+                        <MenuItem Header="Pin/Unpin" Command="{Binding DataContext.TogglePinCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"/>
+                        <MenuItem Header="Archive" Command="{Binding DataContext.ArchiveConversationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"/>
+                        <MenuItem Header="Delete" Command="{Binding DataContext.DeleteConversationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"/>
+                      </ContextMenu>
+                    </Button.ContextMenu>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
             <TextBlock Text="DEVICES" Foreground="{StaticResource SecondaryTextBrush}" FontSize="10" FontWeight="SemiBold" Margin="8,20,0,8"/>
-            <Button Style="{StaticResource BaseButton}" HorizontalContentAlignment="Left" IsEnabled="False"><StackPanel Orientation="Horizontal"><TextBlock Text="⌘" Width="24"/><TextBlock Text="Connected devices  ·  Planned"/></StackPanel></Button>
+            <Button Style="{StaticResource BaseButton}" HorizontalContentAlignment="Left" IsEnabled="False" Margin="0,0,0,4">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="📱" Width="24"/><TextBlock Text="Connected devices  ·  Planned"/>
+              </StackPanel>
+            </Button>
           </StackPanel>
         </ScrollViewer>
       </DockPanel>
     </Border>
+
+    <!-- CENTER WORKSPACE -->
     <Border Grid.Column="1" Background="{StaticResource BaseBrush}" Padding="18">
-      <ContentControl x:Name="MainContent"><views:HomePage /></ContentControl>
+      <ContentControl x:Name="MainContent">
+        <ContentControl.Content>
+          <views:HomePage DataContext="{Binding}"/>
+        </ContentControl.Content>
+      </ContentControl>
     </Border>
+
+    <!-- RIGHT CHAT PANEL -->
     <Border Grid.Column="2" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource BorderBrushToken}" BorderThickness="1,0,0,0">
       <Grid>
-        <Grid.RowDefinitions><RowDefinition Height="60"/><RowDefinition Height="*"/><RowDefinition Height="92"/></Grid.RowDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="60"/>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="92"/>
+        </Grid.RowDefinitions>
+
+        <!-- Chat Header -->
         <DockPanel Grid.Row="0" Margin="16,0" LastChildFill="False">
-          <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Border Width="28" Height="28" Background="#40334F" CornerRadius="8"><TextBlock Text="✳" Foreground="#C4B5FD" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><StackPanel Margin="10,0,0,0"><TextBlock Text="MR.Agentic AI Assistant" FontWeight="SemiBold"/><TextBlock Text="Not connected" FontSize="10" Foreground="{StaticResource SecondaryTextBrush}"/></StackPanel></StackPanel>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Border Width="28" Height="28" Background="#40334F" CornerRadius="8">
+              <TextBlock Text="✳" Foreground="#C4B5FD" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel Margin="10,0,0,0">
+              <TextBlock Text="MR.Agentic AI Assistant" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding ConnectionStatus}" FontSize="10" Foreground="{StaticResource SecondaryTextBrush}"/>
+            </StackPanel>
+          </StackPanel>
+          <TextBlock Text="{Binding ActiveProvider, StringFormat='Provider: {0}'}" VerticalAlignment="Center" Foreground="{StaticResource SecondaryTextBrush}" FontSize="10"/>
         </DockPanel>
-        <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="26">
-          <Border Width="44" Height="44" CornerRadius="13" Background="#38313F" BorderBrush="#514269" BorderThickness="1" HorizontalAlignment="Center"><TextBlock Text="✳" Foreground="#C4B5FD" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-          <TextBlock Text="AI chat is not connected" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,7"/>
-          <TextBlock Text="The provider and conversation services will be added in a later phase. This app does not send messages yet." TextWrapping="Wrap" TextAlignment="Center" Foreground="{StaticResource SecondaryTextBrush}" FontSize="11" MaxWidth="250" LineHeight="18"/>
-          <Border Margin="0,18,0,0" Padding="12" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrushToken}" BorderThickness="1" CornerRadius="9" MaxWidth="270"><TextBlock Text="No text is sent or saved from this disabled composer." FontSize="10" TextWrapping="Wrap" Foreground="{StaticResource SecondaryTextBrush}"/></Border>
-        </StackPanel>
+
+        <!-- Chat Messages -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="26,0">
+          <ItemsControl ItemsSource="{Binding Messages}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Margin="0,8,0,0" MaxWidth="300" HorizontalAlignment="{Binding Role, Converter={StaticResource RoleToAlignmentConverter}}">
+                  <Border.Style>
+                    <Style TargetType="Border">
+                      <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
+                      <Setter Property="CornerRadius" Value="12"/>
+                      <Setter Property="Padding" Value="12,10"/>
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Role}" Value="user">
+                          <Setter Property="Background" Value="#40334F"/>
+                          <Setter Property="HorizontalAlignment" Value="Right"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Role}" Value="assistant">
+                          <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
+                          <Setter Property="HorizontalAlignment" Value="Left"/>
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Border.Style>
+                  <StackPanel>
+                    <TextBlock Text="{Binding Role, Converter={StaticResource RoleToLabelConverter}}" FontSize="9" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,0,0,4"/>
+                    <TextBlock Text="{Binding Content}" TextWrapping="Wrap" FontSize="13" LineHeight="18"/>
+                    <TextBlock Text="{Binding CreatedAt, StringFormat='{}{0:HH:mm}'}" FontSize="8" Foreground="{StaticResource SecondaryTextBrush}" HorizontalAlignment="Right" Margin="0,6,0,0"/>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Composer -->
         <StackPanel Grid.Row="2" Margin="14,10">
-          <TextBox Text="AI chat is not available yet" IsReadOnly="True" IsEnabled="False" Height="42" Padding="12" Background="{StaticResource BaseBrush}" Foreground="{StaticResource SecondaryTextBrush}" BorderBrush="{StaticResource BorderBrushToken}"/>
-          <TextBlock Text="AI provider not configured" HorizontalAlignment="Center" FontSize="9" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,7,0,0"/>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="ComposerTextBox" Text="{Binding NewMessageText, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" Height="42" Padding="12" Background="{StaticResource BaseBrush}" Foreground="{StaticResource PrimaryTextBrush}" BorderBrush="{StaticResource BorderBrushToken}" BorderThickness="1" VerticalContentAlignment="Center" FontSize="13" KeyDown="ComposerTextBox_KeyDown"/>
+            <Button Grid.Column="1" Style="{StaticResource BaseButton}" Margin="8,0,0,0" Padding="16,0" Height="42" Command="{Binding SendMessageCommand}" IsEnabled="{Binding NewMessageText, Converter={StaticResource StringToBoolConverter}}">
+              <TextBlock Text="➤" FontSize="16" VerticalAlignment="Center"/>
+            </Button>
+          </Grid>
+          <TextBlock Text="{Binding ActiveProvider, StringFormat='Via {0} · Press Enter to send'}" HorizontalAlignment="Center" FontSize="9" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,7,0,0"/>
         </StackPanel>
       </Grid>
     </Border>

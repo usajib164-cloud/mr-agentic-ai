@@ -9,7 +9,7 @@
 | 01 | Workspace baseline ও safe starting point | COMPLETED |
 | 02 | Native Windows/Android shell ও আলাদা Settings page | COMPLETED — Windows build PASS, Android APK 11.8 MB, navigation + Settings verified |
 | 03 | MVP product behavior ও companion boundaries | COMPLETED — 7 journeys, companion safety rules, screen states, data matrix, non-goals documented |
-| 04 | Architecture, contracts ও local data foundation | NOT STARTED |
+| 04 | Architecture, contracts ও local data foundation | COMPLETED — SQLite repo, DI, services, ViewModels, design tokens, Windows build PASS |
 | 05 | Local profile, app lock ও secret storage | NOT STARTED |
 | 06 | Provider adapters ও bilingual chat | NOT STARTED |
 | 07 | Agent runtime, tools ও approval policy | NOT STARTED |
